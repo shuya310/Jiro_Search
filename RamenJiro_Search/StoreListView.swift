@@ -20,13 +20,23 @@ struct StoreListView: View {
     var body: some View {
         NavigationStack {
             List {
+                if locationManager.isUsingFallbackLocation {
+                    Label("位置情報を取得できないため、東京駅を基準に表示中です", systemImage: "location.slash")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Text("営業時間は通常スケジュールの目安です。臨時休業・祝日営業は反映されません。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
                 ForEach(sortedStores) { store in
                     NavigationLink(destination: StoreDetailView(store: store)) {
                         StoreRow(store: store)
                     }
                 }
 
-                Text("Copyrights 2026 shuya310.")
+                Text("個人制作の非公式ファンアプリです。")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
@@ -36,7 +46,7 @@ struct StoreListView: View {
             .navigationTitle("二郎 直系店マップ")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Toggle("営業中のみ", isOn: $showOnlyOpen)
+                    Toggle("通常営業中のみ", isOn: $showOnlyOpen)
                         .toggleStyle(.switch)
                 }
             }
@@ -54,7 +64,7 @@ struct StoreListView: View {
                 // 位置情報が取得できなかった場合はデフォルト位置（東京駅）を使用
                 if locationManager.currentLocation == nil {
                     print("⚠️ 位置情報が取得できませんでした。東京駅をデフォルト位置として使用します")
-                    locationManager.currentLocation = CLLocation(latitude: 35.6812, longitude: 139.7671)
+                    locationManager.useFallbackLocation()
                 }
                 
                 print("📍 基準位置: \(locationManager.currentLocation!.coordinate.latitude), \(locationManager.currentLocation!.coordinate.longitude)")
@@ -134,7 +144,7 @@ struct StoreRow: View {
                 Text(store.nearestStation)
                     .font(.caption)
                     .foregroundColor(.secondary)
-                Text(store.hours.isOpen() ? "営業中" : "営業時間外")
+                Text(store.hours.isOpen() ? "通常営業時間内" : "通常営業時間外")
                     .font(.caption)
                     .foregroundColor(store.hours.isOpen() ? .green : .red)
             }

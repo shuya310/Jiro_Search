@@ -46,12 +46,15 @@ struct StoreDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(store.hours.isOpen() ? "現在営業中" : "現在営業時間外")
+                    Text(store.hours.isOpen() ? "通常営業時間内" : "通常営業時間外")
                         .foregroundColor(store.hours.isOpen() ? .green : .red)
                         .font(.headline)
                     Text(store.hours.representativeHoursText)
                         .font(.subheadline)
                     Text(store.hours.closedDaysText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("通常スケジュールの目安です。臨時休業や祝日営業は公式Xでご確認ください。")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -60,7 +63,7 @@ struct StoreDetailView: View {
                     let handle = twitter.hasPrefix("@") ? String(twitter.dropFirst()) : twitter
                     if let url = URL(string: "https://x.com/\(handle)") {
                         Link(destination: url) {
-                            Label(twitter, systemImage: "link")
+                            Label("公式X: \(twitter)", systemImage: "link")
                                 .font(.subheadline)
                         }
                     }
