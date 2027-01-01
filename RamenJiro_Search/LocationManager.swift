@@ -8,6 +8,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
     @Published var currentLocation: CLLocation?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
+    @Published var isUsingFallbackLocation = false
 
     override init() {
         super.init()
@@ -29,6 +30,11 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         manager.stopUpdatingLocation()
     }
 
+    func useFallbackLocation() {
+        isUsingFallbackLocation = true
+        currentLocation = CLLocation(latitude: 35.6812, longitude: 139.7671)
+    }
+
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
             authorizationStatus = manager.authorizationStatus
@@ -43,6 +49,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         Task { @MainActor in
             currentLocation = locations.last
+            isUsingFallbackLocation = false
             if let location = currentLocation {
                 print("📍 現在地更新: (\(location.coordinate.latitude), \(location.coordinate.longitude))")
             }
